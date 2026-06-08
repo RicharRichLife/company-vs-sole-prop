@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公司 vs 行號 — 賽博龐克互動教學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --c: #00ffff;   /* cyan */
+  --m: #ff00ff;   /* magenta */
+  --p: #7b2fff;   /* purple */
+  --g: #00ff88;   /* green */
+  --r: #ff3355;   /* red */
+  --y: #ffe600;   /* yellow */
+  --bg:  #04040e;
+  --bg2: #080818;
+  --bg3: #0c0c22;
+  --txt: #b0c8e8;
+  --txt2:#6080a8;
+  --border-c: rgba(0,255,255,.28);
+  --border-m: rgba(255,0,255,.28);
+  --glow-c: 0 0 14px rgba(0,255,255,.45);
+  --glow-m: 0 0 14px rgba(255,0,255,.45);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(123,47,255,.14) 0%, transparent 60%),
+    linear-gradient(rgba(0,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,255,.04) 1px, transparent 1px);
+  background-size:100%,50px 50px,50px 50px;
+  min-height:100vh;padding:24px 16px 60px;
+  color:var(--txt);
+}
+/* scanlines */
+body::after{content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(0,0,0,.14) 3px,rgba(0,0,0,.14) 4px);
+  pointer-events:none;z-index:9000}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* ── Shared header ── */
+.lvl-chip{display:inline-block;background:rgba(0,255,255,.1);border:1px solid var(--c);
+  border-radius:4px;padding:3px 12px;font-size:.68rem;font-weight:700;color:var(--c);
+  font-family:'Orbitron',sans-serif;margin-bottom:10px;letter-spacing:2px;
+  box-shadow:var(--glow-c)}
+.hdr{text-align:center;color:#fff;margin-bottom:26px}
+.hdr h1{
+  font-size:1.9rem;font-weight:900;letter-spacing:4px;
+  background:linear-gradient(90deg,var(--c),var(--m));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 12px rgba(0,255,255,.5));
+  animation:hdrGlitch 8s steps(1) infinite;
+}
+@keyframes hdrGlitch{
+  0%,94%,100%{filter:drop-shadow(0 0 12px rgba(0,255,255,.5))}
+  95%{filter:drop-shadow(-3px 0 0 var(--c)) drop-shadow(3px 0 0 var(--m))}
+  97%{filter:drop-shadow(2px 0 0 var(--m)) drop-shadow(-2px 0 0 var(--c))}
+}
+.hdr .sub{margin-top:6px;font-size:.84rem;color:var(--txt2);letter-spacing:.5px}
+.prog-row{display:inline-flex;align-items:center;gap:10px;
+  background:rgba(0,255,255,.06);border:1px solid rgba(0,255,255,.2);
+  border-radius:4px;padding:7px 20px;margin-top:14px;
+  font-size:.8rem;color:var(--c);font-weight:700;font-family:'Orbitron',sans-serif;letter-spacing:1px}
+.bar-outer{width:130px;height:6px;background:rgba(0,255,255,.12);border-radius:2px;overflow:hidden}
+.bar-inner{height:100%;border-radius:2px;transition:width .4s ease;width:0%;
+  background:linear-gradient(90deg,var(--c),var(--p));
+  box-shadow:0 0 8px rgba(0,255,255,.7)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{transform:scale(.5) translateY(-6px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+
+/* ── Level 1 ── */
+.layout{display:flex;gap:20px;align-items:flex-start}
+.game{flex:1;min-width:0}
+.box{background:var(--bg2);border:1px solid var(--border-c);border-radius:8px;
+  padding:20px;box-shadow:var(--glow-c),inset 0 0 24px rgba(0,255,255,.02);margin-bottom:20px}
+.box-lbl{font-size:.68rem;font-weight:700;color:var(--c);text-transform:uppercase;
+  letter-spacing:2px;margin-bottom:14px;font-family:'Orbitron',sans-serif}
+
+.tray{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;min-height:114px;align-items:flex-start}
+.tray::-webkit-scrollbar{height:5px}
+.tray::-webkit-scrollbar-track{background:var(--bg3)}
+.tray::-webkit-scrollbar-thumb{background:rgba(0,255,255,.3);border-radius:2px}
+
+.card{
+  flex-shrink:0;width:128px;min-height:100px;border-radius:6px;padding:11px 10px;
+  font-size:.78rem;font-weight:700;line-height:1.45;text-align:center;
+  cursor:grab;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:7px;transition:transform .18s,box-shadow .18s,opacity .18s;user-select:none;
+}
+.card:hover{transform:translateY(-8px) scale(1.03)}
+.card:active{cursor:grabbing}
+.card.feature{
+  background:linear-gradient(135deg,#040420,#080830);
+  border:1.5px solid var(--c);color:var(--c);
+  box-shadow:var(--glow-c),inset 0 0 14px rgba(0,255,255,.06);
+}
+.card.feature:hover{box-shadow:0 0 24px rgba(0,255,255,.7),0 8px 24px rgba(0,255,255,.3),inset 0 0 20px rgba(0,255,255,.1)}
+.card.scenario{
+  background:linear-gradient(135deg,#200420,#2a0530);
+  border:1.5px solid var(--m);color:var(--m);
+  box-shadow:var(--glow-m),inset 0 0 14px rgba(255,0,255,.06);
+}
+.card.scenario:hover{box-shadow:0 0 24px rgba(255,0,255,.7),0 8px 24px rgba(255,0,255,.3),inset 0 0 20px rgba(255,0,255,.1)}
+.card.dragging{opacity:.35;transform:scale(1.06)}
+.badge{font-size:.58rem;font-weight:700;background:rgba(0,0,0,.4);border-radius:3px;
+  padding:2px 7px;letter-spacing:1px;font-family:'Orbitron',sans-serif}
+
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  15%{transform:translateX(-10px) rotate(-2deg)}30%{transform:translateX(10px) rotate(2deg)}
+  45%{transform:translateX(-7px) rotate(-1deg)}60%{transform:translateX(7px) rotate(1deg)}
+  75%{transform:translateX(-3px)}90%{transform:translateX(3px)}
+}
+.card.shake{animation:shake .5s ease;filter:drop-shadow(0 0 8px var(--r))}
+
+.zones{display:flex;gap:16px}
+.zone{
+  flex:1;min-height:200px;border-radius:8px;
+  border:1.5px solid rgba(0,255,255,.2);
+  background:rgba(4,4,20,.8);padding:16px;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.4);
+  transition:border-color .2s,box-shadow .2s;position:relative;overflow:hidden;
+}
+.zone::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(rgba(0,255,255,.02) 1px,transparent 1px),
+             linear-gradient(90deg,rgba(0,255,255,.02) 1px,transparent 1px);
+  background-size:20px 20px;pointer-events:none}
+.zone.z-co{border-color:rgba(0,255,255,.25)}
+.zone.z-so{border-color:rgba(255,0,255,.25)}
+.zone.over.z-co{border-color:var(--c);box-shadow:var(--glow-c),inset 0 0 40px rgba(0,255,255,.08)}
+.zone.over.z-so{border-color:var(--m);box-shadow:var(--glow-m),inset 0 0 40px rgba(255,0,255,.08)}
+.zh{text-align:center;font-size:1rem;font-weight:800;
+  padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px;
+  font-family:'Orbitron',sans-serif;letter-spacing:2px}
+.z-co .zh{color:var(--c);text-shadow:0 0 10px rgba(0,255,255,.6)}
+.z-so .zh{color:var(--m);text-shadow:0 0 10px rgba(255,0,255,.6)}
+.ph{color:rgba(255,255,255,.18);font-size:.78rem;text-align:center;padding:22px 0;letter-spacing:.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.chip{
+  background:rgba(0,255,136,.08);color:var(--g);
+  border:1px solid var(--g);border-radius:3px;padding:4px 11px;
+  font-size:.72rem;font-weight:700;animation:popIn .3s ease;
+  box-shadow:0 0 8px rgba(0,255,136,.3);font-family:'Orbitron',sans-serif;letter-spacing:.5px
+}
+
+/* Done */
+.done{display:none;text-align:center;background:var(--bg2);border:1.5px solid var(--g);
+  border-radius:8px;padding:40px 24px;margin-top:20px;box-shadow:0 0 24px rgba(0,255,136,.25)}
+.done.on{display:block;animation:fadeUp .5s ease}
+.done .trophy{font-size:3.8rem;margin-bottom:8px;filter:drop-shadow(0 0 16px gold)}
+.done h2{font-size:1.5rem;font-weight:900;color:var(--g);margin:14px 0 8px;
+  font-family:'Orbitron',sans-serif;letter-spacing:2px;
+  text-shadow:0 0 16px rgba(0,255,136,.6)}
+.done p{color:var(--txt2);font-size:.88rem;margin-bottom:24px;line-height:1.7}
+.done-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-ghost{padding:10px 20px;background:rgba(255,255,255,.04);color:var(--txt2);
+  border:1px solid rgba(255,255,255,.15);border-radius:4px;
+  font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .18s}
+.btn-ghost:hover{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}
+.btn-next{padding:11px 24px;background:linear-gradient(135deg,rgba(0,255,255,.12),rgba(123,47,255,.12));
+  color:var(--c);border:1.5px solid var(--c);border-radius:4px;
+  font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;gap:7px;
+  box-shadow:var(--glow-c);transition:all .18s;letter-spacing:.5px}
+.btn-next:hover{background:rgba(0,255,255,.18);box-shadow:0 0 24px rgba(0,255,255,.6)}
+
+/* Sidebar */
+.sidebar{width:275px;flex-shrink:0}
+.panel{background:var(--bg2);border:1px solid var(--border-c);border-radius:8px;
+  padding:20px;box-shadow:var(--glow-c);position:sticky;top:20px}
+.panel h3{font-size:.82rem;font-weight:800;color:var(--c);margin-bottom:14px;
+  display:flex;align-items:center;gap:6px;font-family:'Orbitron',sans-serif;
+  letter-spacing:1.5px;text-shadow:0 0 8px rgba(0,255,255,.5)}
+.tscore{margin-left:auto;font-size:.72rem;color:var(--c);font-weight:700;
+  background:rgba(0,255,255,.08);border:1px solid rgba(0,255,255,.3);
+  padding:2px 8px;border-radius:3px;font-family:'Orbitron',sans-serif}
+.tlist{display:flex;flex-direction:column;gap:10px;max-height:390px;overflow-y:auto;padding-right:4px}
+.tlist::-webkit-scrollbar{width:3px}
+.tlist::-webkit-scrollbar-track{background:var(--bg3)}
+.tlist::-webkit-scrollbar-thumb{background:rgba(0,255,255,.3);border-radius:1px}
+.tip{border-left:2px solid var(--c);background:rgba(0,255,255,.04);
+  border-radius:0 4px 4px 0;padding:9px 12px;font-size:.74rem;color:var(--txt);
+  line-height:1.65;animation:fadeUp .4s ease}
+.tempty{color:rgba(255,255,255,.2);font-size:.78rem;text-align:center;padding:22px 0;line-height:1.7}
+.btn-dl{width:100%;margin-top:16px;padding:11px;
+  background:linear-gradient(135deg,rgba(0,255,255,.12),rgba(123,47,255,.1));
+  color:var(--c);border:1.5px solid var(--c);border-radius:4px;
+  font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Orbitron',sans-serif;
+  letter-spacing:1px;transition:all .18s;box-shadow:var(--glow-c)}
+.btn-dl:hover:not(:disabled){background:rgba(0,255,255,.22);box-shadow:0 0 20px rgba(0,255,255,.55)}
+.btn-dl:disabled{background:rgba(255,255,255,.03);color:rgba(255,255,255,.2);
+  border-color:rgba(255,255,255,.1);box-shadow:none;cursor:default}
+
+/* ── Level 2 Adventure ── */
+.a2-wrap{max-width:680px;margin:0 auto}
+.a2-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.a2-path{display:flex;align-items:center;max-width:580px;margin:0 auto 22px}
+.a2-step{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
+.a2-dot{width:42px;height:42px;border-radius:50%;background:rgba(0,255,255,.05);
+  border:2px solid rgba(0,255,255,.2);display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;transition:all .3s}
+.a2-lbl{font-size:.55rem;color:rgba(0,255,255,.35);font-weight:700;text-align:center;
+  max-width:44px;line-height:1.3;font-family:'Orbitron',sans-serif;letter-spacing:.5px}
+.a2-step.active .a2-dot{background:rgba(0,255,255,.15);border-color:var(--c);
+  box-shadow:0 0 0 4px rgba(0,255,255,.15),var(--glow-c);font-size:.95rem}
+.a2-step.active .a2-lbl{color:var(--c)}
+.a2-step.done .a2-dot{background:rgba(0,255,136,.15);border-color:var(--g);box-shadow:0 0 10px rgba(0,255,136,.4)}
+.a2-step.done .a2-lbl{color:var(--g)}
+.a2-step.skip .a2-dot{opacity:.22}.a2-step.skip .a2-lbl{opacity:.22}
+.a2-line{flex:1;height:2px;background:rgba(0,255,255,.12);margin:0 3px 18px;transition:background .4s}
+.a2-line.lit{background:var(--g);box-shadow:0 0 6px rgba(0,255,136,.5)}
+
+.a2-card{background:var(--bg2);border:1px solid var(--border-c);border-radius:8px;
+  padding:26px 26px 22px;box-shadow:var(--glow-c),inset 0 0 24px rgba(0,255,255,.02);
+  transition:opacity .22s,transform .22s}
+.a2-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(0,255,255,.08);
+  border:1px solid rgba(0,255,255,.3);border-radius:3px;padding:3px 10px;
+  font-size:.65rem;font-weight:800;color:var(--c);margin-bottom:14px;
+  letter-spacing:1.5px;font-family:'Orbitron',sans-serif}
+.a2-ico{font-size:2.6rem;display:block;margin-bottom:8px;filter:drop-shadow(0 0 8px rgba(0,255,255,.4))}
+.a2-ttl{font-size:1.05rem;font-weight:800;color:#fff;line-height:1.45;margin-bottom:6px}
+.a2-sub{font-size:.79rem;color:var(--txt2);margin-bottom:18px;line-height:1.6}
+
+.a2-choices{display:flex;flex-direction:column;gap:11px}
+.a2-btn{width:100%;padding:13px 16px;background:rgba(0,255,255,.04);
+  border:1.5px solid rgba(0,255,255,.2);border-radius:6px;
+  cursor:pointer;text-align:left;font-family:inherit;
+  transition:all .16s;display:flex;align-items:center;gap:13px;color:var(--txt)}
+.a2-btn:hover:not(:disabled){border-color:var(--c);background:rgba(0,255,255,.1);
+  transform:translateY(-3px) translateX(2px);box-shadow:var(--glow-c)}
+.a2-btn-ico{font-size:1.5rem;flex-shrink:0}
+.a2-btn-main{font-size:.88rem;font-weight:800;color:#fff}
+.a2-btn-desc{font-size:.72rem;color:var(--txt2);margin-top:3px;line-height:1.5}
+.a2-btn-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.a2-btag{background:rgba(0,255,255,.08);color:var(--c);border-radius:3px;
+  padding:2px 7px;font-size:.65rem;font-weight:700;border:1px solid rgba(0,255,255,.2)}
+.a2-muted{background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.1)}
+.a2-muted:hover:not(:disabled){border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.06);transform:none;box-shadow:none}
+
+.a2-chk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.a2-ck{padding:9px 6px;border:1.5px solid rgba(0,255,255,.18);border-radius:5px;
+  cursor:pointer;text-align:center;font-size:.75rem;font-weight:700;color:var(--txt2);
+  transition:all .14s;user-select:none;line-height:1.3;background:rgba(0,255,255,.03)}
+.a2-ck:hover{border-color:var(--c);color:var(--c)}
+.a2-ck.on{border-color:var(--c);background:rgba(0,255,255,.12);color:var(--c);
+  box-shadow:0 0 8px rgba(0,255,255,.3)}
+.a2-ck-st{font-size:.79rem;color:var(--c);margin-bottom:14px;font-weight:600;min-height:1.2em;font-family:'Orbitron',sans-serif}
+.a2-ck-row{display:flex;gap:10px}
+
+.a2-inv{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.25);
+  border-radius:6px;padding:14px 18px;margin-top:14px;
+  box-shadow:0 0 14px rgba(0,255,136,.1)}
+.a2-inv-hd{font-size:.64rem;font-weight:800;color:var(--g);text-transform:uppercase;
+  letter-spacing:1.5px;margin-bottom:10px;font-family:'Orbitron',sans-serif}
+.a2-inv-row{display:flex;flex-wrap:wrap;gap:7px}
+@keyframes chipIn{from{transform:scale(.4) rotate(-5deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.a2-chip{background:rgba(0,255,136,.1);color:var(--g);border-radius:3px;
+  padding:4px 11px;font-size:.72rem;font-weight:700;border:1px solid rgba(0,255,136,.4);
+  animation:chipIn .3s ease;box-shadow:0 0 6px rgba(0,255,136,.2);font-family:'Orbitron',sans-serif}
+.a2-res-item{display:flex;align-items:center;gap:10px;
+  background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.3);
+  border-radius:5px;padding:10px 14px;font-size:.83rem;font-weight:700;
+  color:var(--g);animation:fadeUp .4s ease both}
+.a2-fact-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.a2-ftag{background:rgba(0,255,255,.08);color:var(--c);border:1px solid rgba(0,255,255,.25);
+  border-radius:3px;padding:4px 10px;font-size:.73rem;font-weight:700}
+.a2-res-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0 4px}
+
+/* ── Level 3 Quiz ── */
+.s3-back{background:rgba(0,255,255,.06);border:1px solid rgba(0,255,255,.25);
+  color:var(--c);border-radius:4px;padding:7px 16px;font-size:.78rem;font-weight:700;
+  cursor:pointer;font-family:'Orbitron',sans-serif;letter-spacing:1px;transition:all .18s}
+.s3-back:hover{background:rgba(0,255,255,.14);box-shadow:var(--glow-c)}
+.s3-navrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+
+.q-area{display:flex;flex-direction:column;gap:14px;max-width:680px;margin:24px auto 0}
+.q-card{background:var(--bg2);border:1px solid rgba(123,47,255,.3);border-radius:8px;
+  padding:22px 24px;box-shadow:0 0 14px rgba(123,47,255,.15),inset 0 0 20px rgba(123,47,255,.02);
+  position:relative;overflow:hidden;transition:box-shadow .2s}
+.q-card.answered{border-color:var(--c);box-shadow:var(--glow-c)}
+.q-card.answered::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;
+  background:linear-gradient(180deg,var(--c),var(--p))}
+.q-num{font-size:.65rem;font-weight:800;color:var(--p);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:9px;font-family:'Orbitron',sans-serif}
+.q-text{font-size:.96rem;font-weight:700;color:#fff;line-height:1.55;margin-bottom:16px}
+.q-opts{display:flex;gap:10px;flex-wrap:wrap}
+.q-opt{padding:9px 20px;background:rgba(255,255,255,.03);
+  border:1.5px solid rgba(255,255,255,.15);border-radius:4px;
+  font-size:.84rem;font-weight:700;color:var(--txt2);cursor:pointer;
+  font-family:inherit;transition:all .16s;white-space:nowrap}
+.q-opt:hover:not(:disabled):not(.q-sel-co):not(.q-sel-so){
+  border-color:var(--c);color:var(--c);box-shadow:var(--glow-c)}
+.q-opt.q-sel-co{background:rgba(0,255,255,.12);border-color:var(--c);color:var(--c);
+  box-shadow:var(--glow-c),inset 0 0 12px rgba(0,255,255,.06)}
+.q-opt.q-sel-so{background:rgba(255,0,255,.1);border-color:var(--m);color:var(--m);
+  box-shadow:var(--glow-m),inset 0 0 12px rgba(255,0,255,.06)}
+.q-opt:disabled{cursor:default}
+.q-opt:disabled:not(.q-sel-co):not(.q-sel-so){opacity:.45}
+.q-hint{margin-top:13px;padding:10px 14px;border-radius:4px;font-size:.79rem;
+  line-height:1.65;animation:fadeUp .3s ease}
+.q-hint.h-co{border-left:2px solid var(--c);background:rgba(0,255,255,.06);color:var(--c)}
+.q-hint.h-so{border-left:2px solid var(--m);background:rgba(255,0,255,.06);color:var(--m)}
+.q-submit-wrap{text-align:center;margin:28px auto 0;max-width:680px}
+.q-submit{padding:13px 46px;background:linear-gradient(135deg,rgba(0,255,255,.12),rgba(123,47,255,.15));
+  color:var(--c);border:1.5px solid var(--c);border-radius:5px;
+  font-size:.92rem;font-weight:900;cursor:pointer;font-family:'Orbitron',sans-serif;
+  letter-spacing:1.5px;transition:all .2s;
+  box-shadow:var(--glow-c);animation:submitPulse 2s ease-in-out infinite}
+@keyframes submitPulse{
+  0%,100%{box-shadow:var(--glow-c)}
+  50%{box-shadow:0 0 24px rgba(0,255,255,.7),0 0 48px rgba(0,255,255,.3)}
+}
+.q-submit:hover:not(:disabled){background:rgba(0,255,255,.22);box-shadow:0 0 30px rgba(0,255,255,.8);transform:translateY(-2px)}
+.q-submit:disabled{background:rgba(255,255,255,.03);color:rgba(255,255,255,.25);
+  border-color:rgba(255,255,255,.1);box-shadow:none;cursor:default;animation:none}
+
+/* L3 Results */
+.r-wrap{max-width:680px;margin:16px auto 0}
+.r-hero{border-radius:8px;padding:32px 28px;text-align:center;margin-bottom:18px;animation:fadeUp .5s ease;
+  border:1.5px solid rgba(0,255,255,.25)}
+.r-hero.r-co{background:rgba(0,255,255,.06);border-color:var(--c);box-shadow:var(--glow-c)}
+.r-hero.r-so{background:rgba(255,0,255,.06);border-color:var(--m);box-shadow:var(--glow-m)}
+.r-icon{font-size:3.2rem;margin-bottom:10px}
+.r-hero h2{font-size:1.4rem;font-weight:900;margin-bottom:8px;font-family:'Orbitron',sans-serif;letter-spacing:1px}
+.r-hero.r-co h2{color:var(--c);text-shadow:0 0 16px rgba(0,255,255,.6)}
+.r-hero.r-so h2{color:var(--m);text-shadow:0 0 16px rgba(255,0,255,.6)}
+.r-hero>p{font-size:.87rem;color:var(--txt2);margin-bottom:18px}
+.r-bars{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.r-bar-row{display:flex;align-items:center;gap:12px;font-size:.78rem;font-weight:700;font-family:'Orbitron',sans-serif}
+.r-bar-lbl{width:72px;text-align:right;flex-shrink:0}
+.r-bar-track{flex:1;height:10px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.08)}
+.r-fill-co{height:100%;background:linear-gradient(90deg,var(--c),var(--p));border-radius:2px;
+  transition:width .7s ease;box-shadow:0 0 8px rgba(0,255,255,.6)}
+.r-fill-so{height:100%;background:linear-gradient(90deg,var(--m),#ff6644);border-radius:2px;
+  transition:width .7s ease;box-shadow:0 0 8px rgba(255,0,255,.6)}
+.r-bar-n{width:28px;flex-shrink:0;color:var(--txt2);text-align:left}
+.r-sec{background:var(--bg2);border:1px solid rgba(0,255,255,.15);border-radius:8px;
+  padding:20px 22px;margin-bottom:14px;box-shadow:inset 0 0 16px rgba(0,255,255,.02)}
+.r-sec h3{font-size:.88rem;font-weight:800;color:var(--c);margin-bottom:14px;
+  display:flex;align-items:center;gap:7px;font-family:'Orbitron',sans-serif;letter-spacing:1px}
+.r-fits{list-style:none;display:flex;flex-wrap:wrap;gap:9px}
+.r-fits li{background:rgba(0,255,136,.08);color:var(--g);border-radius:3px;
+  padding:6px 13px;font-size:.8rem;font-weight:700;border:1px solid rgba(0,255,136,.3)}
+.tbl-outer{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cmp-tbl{width:100%;border-collapse:collapse;font-size:.81rem;min-width:360px}
+.cmp-tbl th{background:rgba(0,255,255,.06);color:var(--c);font-weight:700;
+  padding:9px 13px;text-align:center;border-bottom:1px solid rgba(0,255,255,.2);
+  font-family:'Orbitron',sans-serif;font-size:.72rem;letter-spacing:.5px}
+.cmp-tbl th:first-child{text-align:left}
+.cmp-tbl td{padding:9px 13px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);color:var(--txt)}
+.cmp-tbl td:first-child{text-align:left;font-weight:700;color:#fff}
+.cmp-tbl tr:last-child td{border-bottom:none}
+.cmp-tbl tr:hover td{background:rgba(0,255,255,.04)}
+.cy{color:var(--g);font-weight:700;text-shadow:0 0 6px rgba(0,255,136,.4)}
+.cn{color:var(--r);font-weight:700;text-shadow:0 0 6px rgba(255,51,85,.4)}
+.cmp-tbl.hi-co th:nth-child(3){background:rgba(0,255,255,.12);color:var(--c)}
+.cmp-tbl.hi-co td:nth-child(3){background:rgba(0,255,255,.05)}
+.cmp-tbl.hi-so th:nth-child(2){background:rgba(255,0,255,.1);color:var(--m)}
+.cmp-tbl.hi-so td:nth-child(2){background:rgba(255,0,255,.04)}
+.myth-list{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.myth-item{display:flex;align-items:center;gap:10px;background:rgba(255,51,85,.08);
+  border:1px solid rgba(255,51,85,.25);border-radius:4px;padding:10px 14px;
+  font-size:.82rem;color:var(--r);font-weight:600}
+.fact-intro{font-size:.83rem;color:var(--txt);font-weight:700;margin-bottom:10px}
+.fact-tags{display:flex;flex-wrap:wrap;gap:8px}
+.fact-tag{background:rgba(0,255,136,.07);color:var(--g);border:1px solid rgba(0,255,136,.25);
+  border-radius:3px;padding:5px 11px;font-size:.76rem;font-weight:700}
+.fact-foot{margin-top:12px;font-size:.78rem;color:var(--txt2);font-style:italic}
+.r-cta{background:rgba(0,255,255,.05);border:1.5px solid rgba(0,255,255,.25);
+  border-radius:8px;padding:24px 22px;text-align:center;margin-bottom:14px;
+  box-shadow:var(--glow-c)}
+.r-cta h3{font-size:1rem;font-weight:800;color:var(--c);margin-bottom:10px;
+  font-family:'Orbitron',sans-serif;letter-spacing:1px;text-shadow:0 0 10px rgba(0,255,255,.5)}
+.r-cta>p{font-size:.83rem;color:var(--txt2);line-height:1.75;margin-bottom:16px}
+.line-badge{display:inline-flex;align-items:center;gap:10px;background:#06c755;
+  color:#fff;border-radius:6px;padding:11px 24px;font-size:.95rem;font-weight:800;
+  margin:10px 0;letter-spacing:.5px;box-shadow:0 0 14px rgba(6,199,85,.4)}
+.cta-sub{font-size:.76rem;color:var(--txt2);margin-top:10px}
+.r-retry{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0 4px}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(120px);
+  padding:12px 20px;border-radius:4px;font-size:.81rem;font-weight:700;
+  max-width:440px;width:calc(100% - 40px);text-align:center;line-height:1.6;
+  transition:transform .32s cubic-bezier(.34,1.56,.64,1);z-index:9999;pointer-events:none;
+  font-family:'Orbitron',sans-serif;letter-spacing:.5px}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast.ok{background:rgba(0,255,136,.12);color:var(--g);
+  border:1.5px solid var(--g);box-shadow:0 0 20px rgba(0,255,136,.4)}
+.toast.err{background:rgba(255,51,85,.1);color:var(--r);
+  border:1.5px solid var(--r);box-shadow:0 0 20px rgba(255,51,85,.4)}
+
+/* ── COMBO display ── */
+.combo-pop{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:900;
+  pointer-events:none;z-index:9500;
+  animation:comboBurst .85s cubic-bezier(.34,1.56,.64,1) both
+}
+@keyframes comboBurst{
+  0%{transform:translate(-50%,-50%) scale(0);opacity:0}
+  40%{transform:translate(-50%,-50%) scale(1.3);opacity:1}
+  65%{transform:translate(-50%,-50%) scale(.95);opacity:1}
+  100%{transform:translate(-50%,-50%) scale(1.15);opacity:0}
+}
+
+/* ── Screen flash ── */
+.sflash{position:fixed;inset:0;pointer-events:none;z-index:8998;animation:sfl .3s ease-out both}
+@keyframes sfl{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+
+/* ── Particles ── */
+.ptcl{position:fixed;pointer-events:none;z-index:9100;border-radius:50%;
+  animation:ptclFly var(--dur,.7s) var(--dl,0s) ease-out both}
+@keyframes ptclFly{
+  0%{transform:translate(-50%,-50%) scale(1.2);opacity:1}
+  100%{transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(0);opacity:0}
+}
+.ptcl-sq{border-radius:2px}
+
+/* ── Gacha link ── */
+.gacha-portal{
+  text-align:center;margin-top:20px;padding:22px;
+  background:linear-gradient(135deg,rgba(255,230,0,.08),rgba(255,100,0,.08));
+  border:1.5px solid rgba(255,230,0,.3);border-radius:8px;
+  box-shadow:0 0 20px rgba(255,200,0,.15)
+}
+.gacha-portal-lbl{font-size:.76rem;color:rgba(255,255,255,.5);margin-bottom:12px;font-weight:600;letter-spacing:.5px}
+.gacha-link{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:14px 30px;
+  background:linear-gradient(135deg,rgba(255,230,0,.15),rgba(255,80,0,.12));
+  color:var(--y);border:1.5px solid var(--y);border-radius:5px;
+  font-size:.9rem;font-weight:900;text-decoration:none;
+  box-shadow:0 0 18px rgba(255,230,0,.35),0 0 40px rgba(255,100,0,.15);
+  letter-spacing:.5px;transition:all .2s;font-family:'Orbitron',sans-serif;
+  animation:gachaGlow 2s ease-in-out infinite
+}
+.gacha-link:hover{background:rgba(255,230,0,.22);box-shadow:0 0 30px rgba(255,230,0,.6)}
+@keyframes gachaGlow{
+  0%,100%{box-shadow:0 0 18px rgba(255,230,0,.35)}
+  50%{box-shadow:0 0 32px rgba(255,230,0,.65),0 0 64px rgba(255,100,0,.25)}
+}
+.gacha-sub{font-size:.68rem;color:rgba(255,255,255,.3);margin-top:8px;letter-spacing:.5px;font-family:'Orbitron',sans-serif}
+
+@media(max-width:760px){
+  .layout{flex-direction:column}.sidebar{width:100%}.panel{position:static}
+  .zones{flex-direction:column}.hdr h1{font-size:1.35rem}
+  .s3-navrow,.a2-nav{margin-bottom:10px}
+}
+@media(max-width:500px){
+  .hdr h1{font-size:1.15rem}.q-text{font-size:.86rem}
+  .q-submit{font-size:.8rem;padding:12px 28px}.a2-chk-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     SCREEN 1 ─ 第一關
+══════════════════════════════════ -->
+<div id="s1">
+<div class="wrap">
+  <div class="hdr">
+    <div class="lvl-chip">LEVEL 01 / 03</div>
+    <h1>🏢 公司 vs 行號 🏪</h1>
+    <p class="sub">把卡片拖到正確的格子，搞懂創業前最重要的一步</p>
+    <div class="prog-row">
+      <span id="progText">00 / 10</span>
+      <div class="bar-outer"><div class="bar-inner" id="barInner"></div></div>
+      <span>COMPLETED</span>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="game">
+      <div class="box">
+        <div class="box-lbl">// CARD DECK — 橫向滑動可看更多</div>
+        <div class="tray" id="tray"></div>
+      </div>
+      <div class="zones">
+        <div class="zone z-co" id="zCo">
+          <div class="zh">🏢 公司</div>
+          <div class="ph" id="phCo">DRAG_CARD → HERE</div>
+          <div class="chips" id="chipsCo"></div>
+        </div>
+        <div class="zone z-so" id="zSo">
+          <div class="zh">🏪 行號</div>
+          <div class="ph" id="phSo">DRAG_CARD → HERE</div>
+          <div class="chips" id="chipsSo"></div>
+        </div>
+      </div>
+      <div class="done" id="done">
+        <div class="trophy">🎉</div>
+        <h2>LEVEL 01 — CLEARED</h2>
+        <p>你已掌握公司與行號的核心差異，記得下載右側的會計師筆記帶走！</p>
+        <div class="done-btns">
+          <button class="btn-ghost" onclick="reset()">⟳ 再玩一次</button>
+          <button class="btn-next" onclick="goLevel2()">進入第二關 <span>▶</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar">
+      <div class="panel">
+        <h3>// DATA_LOG <span class="tscore" id="tscore">00/10</span></h3>
+        <div class="tlist" id="tlist">
+          <div class="tempty" id="tempty">答對一張卡片就會出現重點提醒喔 ▲</div>
+        </div>
+        <button class="btn-dl" id="dlBtn" onclick="dlNotes()" disabled>▼ EXPORT_NOTES</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 2 ─ 第二關
+══════════════════════════════════ -->
+<div id="s2" style="display:none">
+<div class="a2-wrap wrap">
+  <div class="hdr">
+    <div class="a2-nav">
+      <button class="s3-back" onclick="goBack2()">◀ LEVEL 01</button>
+      <div class="lvl-chip" style="margin:0">LEVEL 02 / 03</div>
+      <div style="width:88px"></div>
+    </div>
+    <h1>🎮 創業登記大冒險</h1>
+    <p class="sub">找出你創業需要完成哪些登記！</p>
+  </div>
+  <div class="a2-path">
+    <div class="a2-step active" id="a2d1"><div class="a2-dot">💰</div><div class="a2-lbl">SCALE</div></div>
+    <div class="a2-line" id="a2l12"></div>
+    <div class="a2-step" id="a2d2"><div class="a2-dot">🏗️</div><div class="a2-lbl">TYPE</div></div>
+    <div class="a2-line" id="a2l23"></div>
+    <div class="a2-step" id="a2d3"><div class="a2-dot">📋</div><div class="a2-lbl">LICENSE</div></div>
+    <div class="a2-line" id="a2l34"></div>
+    <div class="a2-step" id="a2d4"><div class="a2-dot">🧾</div><div class="a2-lbl">INVOICE</div></div>
+    <div class="a2-line" id="a2l4e"></div>
+    <div class="a2-step" id="a2dE"><div class="a2-dot">🏆</div><div class="a2-lbl">DONE</div></div>
+  </div>
+  <div class="a2-card" id="a2Card"></div>
+  <div class="a2-inv" id="a2Inv" style="display:none">
+    <div class="a2-inv-hd">// CONFIRMED_REGISTRATIONS</div>
+    <div class="a2-inv-row" id="a2InvRow"></div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 3 ─ 第三關
+══════════════════════════════════ -->
+<div id="s3" style="display:none">
+<div class="wrap">
+  <div class="hdr">
+    <div class="s3-navrow">
+      <button class="s3-back" onclick="goBack3()">◀ LEVEL 02</button>
+      <div class="lvl-chip" style="margin:0">LEVEL 03 / 03</div>
+      <div style="width:90px"></div>
+    </div>
+    <h1>你適合開公司還是行號？</h1>
+    <p class="sub">回答 5 個問題，找出最適合你的創業形式</p>
+    <div class="prog-row" style="margin-top:14px">
+      <span id="qProgText">00 / 05</span>
+      <div class="bar-outer" style="width:150px">
+        <div class="bar-inner" id="qBarInner" style="background:linear-gradient(90deg,var(--y),var(--m));box-shadow:0 0 8px rgba(255,230,0,.6)"></div>
+      </div>
+      <span>ANSWERED</span>
+    </div>
+  </div>
+  <div class="q-area" id="qArea"></div>
+  <div class="q-submit-wrap">
+    <button class="q-submit" id="qSubmit" onclick="showResults()" disabled>▶ ANALYZE RESULT</button>
+  </div>
+  <div id="rWrap" class="r-wrap" style="display:none">
+    <div class="r-hero" id="rHero">
+      <div class="r-icon" id="rIcon"></div>
+      <h2 id="rTitle"></h2>
+      <p id="rSub"></p>
+      <div class="r-bars">
+        <div class="r-bar-row">
+          <span class="r-bar-lbl" style="color:var(--c)">🏢 公司</span>
+          <div class="r-bar-track"><div class="r-fill-co" id="rFillCo" style="width:0%"></div></div>
+          <span class="r-bar-n" id="rNco"></span>
+        </div>
+        <div class="r-bar-row">
+          <span class="r-bar-lbl" style="color:var(--m)">🏪 行號</span>
+          <div class="r-bar-track"><div class="r-fill-so" id="rFillSo" style="width:0%"></div></div>
+          <span class="r-bar-n" id="rNso"></span>
+        </div>
+      </div>
+    </div>
+    <div class="r-sec"><h3 id="rFitsTitle"></h3><ul class="r-fits" id="rFits"></ul></div>
+    <div class="r-sec">
+      <h3>// COMPARISON_TABLE</h3>
+      <div class="tbl-outer">
+        <table class="cmp-tbl" id="cmpTbl">
+          <thead><tr><th>項目</th><th>🏪 行號</th><th>🏢 公司</th></tr></thead>
+          <tbody>
+            <tr><td>設立成本</td><td>低</td><td>較高</td></tr>
+            <tr><td>設立速度</td><td>快</td><td>較慢</td></tr>
+            <tr><td>是否可多人投資</td><td class="cn">✘</td><td class="cy">✔</td></tr>
+            <tr><td>有限責任保護</td><td class="cn">✘</td><td class="cy">✔</td></tr>
+            <tr><td>企業形象</td><td>普通</td><td>較佳</td></tr>
+            <tr><td>融資能力</td><td>較弱</td><td>較強</td></tr>
+            <tr><td>未來擴張彈性</td><td>較受限</td><td>較容易</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="r-sec">
+      <h3>// COMMON_MYTHS</h3>
+      <div class="myth-list">
+        <div class="myth-item"><span>❌</span><span>行號不一定比較省稅</span></div>
+        <div class="myth-item"><span>❌</span><span>公司不一定比較麻煩</span></div>
+        <div class="myth-item"><span>❌</span><span>公司不一定要很多資本額</span></div>
+      </div>
+      <p class="fact-intro">實際上要看：</p>
+      <div class="fact-tags">
+        <span class="fact-tag">✔ 預估營收</span><span class="fact-tag">✔ 預估獲利</span>
+        <span class="fact-tag">✔ 是否有員工</span><span class="fact-tag">✔ 是否有股東</span>
+        <span class="fact-tag">✔ 未來發展規劃</span>
+      </div>
+      <p class="fact-foot">每個案件答案都不同。</p>
+    </div>
+    <div class="r-cta">
+      <h3>CONNECT_WITH_EXPERT</h3>
+      <p>我們可依您的營業模式、預估營收及未來規劃，<br>協助評估較適合的設立方式，避免設立後又重新變更。</p>
+      <div class="line-badge">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.908 1.455 5.504 3.738 7.21.163.123.261.312.267.516l.054 1.81c.018.593.621.974 1.168.726l2.02-.893a.537.537 0 01.36-.026c.72.196 1.492.302 2.393.302 5.523 0 10-4.145 10-9.243S17.523 2 12 2z"/></svg>
+        歡迎加入官方 LINE：@richar
+      </div>
+      <p class="cta-sub">理查會計師事務所</p>
+    </div>
+    <div class="r-retry">
+      <button class="btn-ghost" onclick="resetQuiz()">⟳ 重新測驗</button>
+      <button class="btn-ghost" onclick="goBack3()">◀ 回第二關</button>
+    </div>
+    <div class="gacha-portal">
+      <div class="gacha-portal-lbl">// ALL_LEVELS_CLEARED — 三關全部完成！</div>
+      <a href="gacha.html" class="gacha-link">🎰 前往任務完成轉蛋機！</a>
+      <div class="gacha-sub">SPIN_ONCE → GET_DISCOUNT_COUPON</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════
+   ■ WEB AUDIO ENGINE
+══════════════════════════════════ */
+let _actx=null;
+function actx(){
+  if(!_actx)_actx=new(window.AudioContext||window.webkitAudioContext)();
+  if(_actx.state==='suspended')_actx.resume();
+  return _actx;
+}
+const snd={
+  _osc(freq,type='sine',dur=.12,vol=.1,delay=0){
+    try{
+      const c=actx(),o=c.createOscillator(),g=c.createGain();
+      o.connect(g);g.connect(c.destination);
+      o.type=type;o.frequency.value=freq;
+      const t=c.currentTime+delay;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(vol,t+.01);
+      g.gain.exponentialRampToValueAtTime(.001,t+dur);
+      o.start(t);o.stop(t+dur+.01);
+    }catch(e){}
+  },
+  pickup(){ this._osc(660,'sine',.08,.06) },
+  correct(){
+    [440,554,659,880].forEach((f,i)=>this._osc(f,'triangle',.14,.11,i*.07));
+  },
+  wrong(){
+    try{
+      const c=actx(),o=c.createOscillator(),g=c.createGain();
+      o.connect(g);g.connect(c.destination);
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(220,c.currentTime);
+      o.frequency.linearRampToValueAtTime(100,c.currentTime+.28);
+      g.gain.setValueAtTime(.14,c.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.28);
+      o.start();o.stop(c.currentTime+.3);
+    }catch(e){}
+  },
+  combo(n){
+    const freqs=[523,659,784,1047,1319];
+    const top=Math.min(n,freqs.length);
+    for(let i=0;i<top;i++)this._osc(freqs[i],'triangle',.18,.13,i*.06);
+  },
+  levelDone(){
+    [523,659,784,1047,784,1047,1319].forEach((f,i)=>this._osc(f,'sine',.24,.14,i*.11));
+  },
+  click(){ this._osc(880,'sine',.06,.05) },
+  transition(){ [440,660].forEach((f,i)=>this._osc(f,'triangle',.1,.08,i*.06)) },
+};
+
+/* ══════════════════════════════════
+   ■ PARTICLE ENGINE
+══════════════════════════════════ */
+function burst(x,y,color,count=14,sq=false){
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div');
+    p.className='ptcl'+(sq?' ptcl-sq':'');
+    const angle=(Math.PI*2/count)*i+(Math.random()-.5)*.4;
+    const dist=28+Math.random()*55;
+    const sz=3+Math.random()*5;
+    p.style.cssText=`width:${sz}px;height:${sz}px;background:${color};left:${x}px;top:${y}px;
+      box-shadow:0 0 6px ${color};--tx:${Math.cos(angle)*dist}px;--ty:${Math.sin(angle)*dist}px;
+      --dur:${.45+Math.random()*.4}s;--dl:${Math.random()*.15}s`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),900);
+  }
+}
+function flash(color){
+  const el=document.createElement('div');
+  el.className='sflash';
+  el.style.background=color;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),400);
+}
+
+/* ══════════════════════════════════
+   ■ COMBO SYSTEM
+══════════════════════════════════ */
+let combo=0;
+function showCombo(n){
+  const old=document.getElementById('_combo');if(old)old.remove();
+  if(n<2)return;
+  const div=document.createElement('div');
+  div.className='combo-pop';div.id='_combo';
+  const colors={2:['var(--c)','rgba(0,255,255,.5)'],3:['var(--y)','rgba(255,230,0,.5)'],5:['var(--m)','rgba(255,0,255,.5)']};
+  const [col,glow]=colors[n>=5?5:n>=3?3:2];
+  div.style.color=col;
+  div.style.textShadow=`0 0 24px ${glow}`;
+  div.textContent=n>=5?`⚡ ${n}× PERFECT!`:n>=3?`🔥 ${n}× COMBO!`:`✨ ${n}× COMBO!`;
+  document.body.appendChild(div);
+  setTimeout(()=>div.remove(),950);
+}
+
+/* ══════════════════════════════════
+   LEVEL 1 — Drag & Drop
+══════════════════════════════════ */
+const DATA=[
+  {id:1,text:'股東只賠出資的錢',ans:'co',type:'feature',
+   ok:'✅ 正確！有限責任制度——公司股東最多只損失出資額，個人財產受法人「防火牆」保護。',
+   no:'再想想：哪種組織讓股東有法人隔離，最多只賠出資額？',
+   tip:'💡 有限責任 = 創業護盾！設立公司後萬一倒閉，股東最壞只損失投入資本，家人財產不受波及。'},
+  {id:2,text:'老闆要拿個人財產扛',ans:'so',type:'feature',
+   ok:'✅ 正確！行號負責人是無限責任，債務可追及個人財產，包括房子與存款。',
+   no:'再想想：沒有法人隔離，債務直接追到老闆個人財產的是哪種？',
+   tip:'⚠️ 行號無限責任要謹慎！若業務擴大或有借貸，建議及早評估是否轉型為有限公司。'},
+  {id:3,text:'課營利事業所得稅',ans:'co',type:'feature',
+   ok:'✅ 正確！公司是獨立法人，有自己的稅籍，獲利須繳納營所稅（現行稅率 20%）。',
+   no:'再想想：法人才有獨立稅籍，繳「營利事業所得稅」的是哪種組織？',
+   tip:'📊 公司稅務兩階段：先繳 20% 營所稅，盈餘分配後股東還需計入個人綜所稅，需整體節稅規劃。'},
+  {id:4,text:'收入直接併入個人綜所稅',ans:'so',type:'feature',
+   ok:'✅ 正確！行號盈餘視為負責人個人所得，直接合併計算綜所稅，適用累進稅率。',
+   no:'再想想：沒有法人稅籍，收入直接算進老闆個人所得的是哪種？',
+   tip:'📋 行號年收入若超過 500 萬，累進稅率可能比設公司還高，記得找會計師試算比較！'},
+  {id:5,text:'可以發行股票',ans:'co',type:'feature',
+   ok:'✅ 正確！股份有限公司可發行股票，是對外募資的基本前提。',
+   no:'再想想：把所有權切割成「股票」，只有哪種組織形式才能做到？',
+   tip:'💰 想引進投資人或員工股票分紅，必須設立股份有限公司，提前布局最重要！'},
+  {id:6,text:'設立程序最簡單便宜',ans:'so',type:'feature',
+   ok:'✅ 正確！行號依《商業登記法》辦理，規費約 1,000 元起，最快數天即可完成。',
+   no:'再想想：依《商業登記法》辦理、費用最低廉、手續最簡便的是哪種？',
+   tip:'⚡ 行號設立快又省，適合先測試商業模式；等事業做起來再評估轉公司也不遲。'},
+  {id:7,text:'夜市賣鹹酥雞，一個人做',ans:'so',type:'scenario',
+   ok:'✅ 正確！小規模單人攤販，行號最合適——省時省費，手續簡單。',
+   no:'再想想：小規模個人攤販，哪種登記手續最快、費用最低？',
+   tip:'🏮 個人攤販選行號，每年省下公司記帳申報費用約 2～5 萬，省下的錢留著做生意更划算！'},
+  {id:8,text:'想拿創投投資 5,000 萬',ans:'co',type:'scenario',
+   ok:'✅ 正確！創投機構投資前，通常要求對象是股份有限公司，才能持有股份。',
+   no:'再想想：創投要持有「股份」，能發股票的是哪種組織？',
+   tip:'🚀 要拿創投或天使投資，必須設立股份有限公司。設立時就規劃好股權結構，避免日後麻煩！'},
+  {id:9,text:'跟朋友合資開咖啡廳，怕負債連累家人',ans:'co',type:'scenario',
+   ok:'✅ 正確！設立有限公司後，萬一虧損，股東只需負擔出資額，家人財產有充分保障。',
+   no:'再想想：有限責任讓家人財產不受公司債務波及，哪種組織有這個保護機制？',
+   tip:'🤝 合夥開店一定要設有限公司，明訂出資比例並簽好章程，保護各自家庭財產，這步不能省！'},
+  {id:10,text:'家庭主婦兼職賣手工餅乾',ans:'so',type:'scenario',
+   ok:'✅ 正確！副業小規模，行號登記最省事，且可申請小規模營業人（免統一發票、1% 季繳）。',
+   no:'再想想：副業小規模、稅務最簡便的是哪種？',
+   tip:'🍪 兼職副業年收入未達 200 萬，申請小規模營業人享 1% 季繳稅率，比公司稅制簡便太多！'}
+];
+let score=0,tips=[],dragId=null;
+let tcActive=false,tcClone=null,tcEl=null,tcOx=0,tcOy=0,toastTimer=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mkCard(d){
+  const el=document.createElement('div');el.className=`card ${d.type}`;el.id=`c${d.id}`;el.draggable=true;
+  el.innerHTML=`<span class="badge">${d.type==='feature'?'TRAIT':'SCENE'}</span>${d.text}`;
+  el.addEventListener('dragstart',e=>{
+    dragId=d.id;snd.pickup();
+    setTimeout(()=>el.classList.add('dragging'),0);
+    e.dataTransfer.setData('text/plain',String(d.id));e.dataTransfer.effectAllowed='move';
+  });
+  el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+  el.addEventListener('touchstart',e=>tcStart(e,el,d),{passive:false});
+  el.addEventListener('touchmove',tcMove,{passive:false});
+  el.addEventListener('touchend',e=>tcEnd(e,d));
+  return el
+}
+function wire(zId,key){
+  const z=document.getElementById(zId);
+  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')});
+  z.addEventListener('dragleave',()=>z.classList.remove('over'));
+  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');const d=DATA.find(c=>c.id===parseInt(e.dataTransfer.getData('text/plain')));if(d)guess(d,key)});
+}
+function guess(d,key){
+  const el=document.getElementById(`c${d.id}`);if(!el||el.dataset.placed)return;
+  const r=el.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  if(d.ans===key){
+    el.dataset.placed='1';el.style.display='none';
+    const chips=document.getElementById(`chips${key==='co'?'Co':'So'}`);
+    const ph=document.getElementById(`ph${key==='co'?'Co':'So'}`);if(ph)ph.style.display='none';
+    const chip=document.createElement('div');chip.className='chip';chip.textContent='✓ '+d.text;chips.appendChild(chip);
+    // Effects
+    snd.correct();
+    burst(cx,cy,'var(--g)',16);
+    flash('rgba(0,255,136,.12)');
+    combo++;
+    showCombo(combo);
+    if(combo>=3)snd.combo(combo);
+    toast(d.ok,'ok');addTip(d.tip);score++;updProg();
+    if(score===10){snd.levelDone();setTimeout(()=>document.getElementById('done').classList.add('on'),700);}
+  }else{
+    combo=0;
+    el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+    el.addEventListener('animationend',()=>el.classList.remove('shake'),{once:true});
+    snd.wrong();
+    burst(cx,cy,'var(--r)',10,true);
+    flash('rgba(255,51,85,.1)');
+    toast('❌ '+d.no,'err');
+  }
+}
+function updProg(){
+  const s=String(score).padStart(2,'0');
+  document.getElementById('progText').textContent=`${s} / 10`;
+  document.getElementById('barInner').style.width=`${score*10}%`;
+}
+function addTip(t){
+  tips.push(t);const list=document.getElementById('tlist');const emp=document.getElementById('tempty');if(emp)emp.remove();
+  const item=document.createElement('div');item.className='tip';item.textContent=t;list.appendChild(item);list.scrollTop=list.scrollHeight;
+  document.getElementById('tscore').textContent=`${String(tips.length).padStart(2,'0')}/10`;
+  document.getElementById('dlBtn').disabled=false;
+}
+function toast(msg,type){
+  const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} on`;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className='toast',3600);
+}
+function dlNotes(){
+  const lines=['╔══════════════════════════════════════╗','║   公司 vs 行號 ── 會計師重點筆記       ║','╚══════════════════════════════════════╝','','【公司】','  • 法人資格，獨立承擔法律責任','  • 有限責任：股東最多損失出資額','  • 課徵營利事業所得稅（20%）','  • 股份有限公司可發行股票募資','  • 設立較複雜，依公司法辦理','  • 適合：中大型事業、需募資、品牌經營','','【行號】','  • 非法人，負責人即為事業主體','  • 無限責任：個人財產須承擔債務','  • 盈餘併入負責人個人綜合所得稅','  • 不可發行股票','  • 設立簡單便宜，依商業登記法辦理','  • 適合：小規模、個人創業、副業','','══════════════════════════════════════','🔖 互動學習中解鎖的重點提醒：','',...tips.map((t,i)=>`${i+1}. ${t}`),'','══════════════════════════════════════',`製作日期：${new Date().toLocaleDateString('zh-TW')}`,'本筆記由「公司 vs 行號互動教學」自動生成'];
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'});
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:'公司vs行號_會計師筆記.txt'});a.click();URL.revokeObjectURL(a.href);
+}
+function reset(){
+  score=0;tips=[];combo=0;updProg();
+  document.getElementById('done').classList.remove('on');
+  document.getElementById('chipsCo').innerHTML='';document.getElementById('chipsSo').innerHTML='';
+  document.getElementById('phCo').style.display='';document.getElementById('phSo').style.display='';
+  document.getElementById('tlist').innerHTML='<div class="tempty" id="tempty">答對一張卡片就會出現重點提醒喔 ▲</div>';
+  document.getElementById('tscore').textContent='00/10';document.getElementById('dlBtn').disabled=true;
+  const tray=document.getElementById('tray');tray.innerHTML='';
+  shuffle([...DATA]).forEach(d=>tray.appendChild(mkCard(d)));
+}
+function tcStart(e,el,d){
+  e.preventDefault();tcEl=el;tcActive=true;snd.pickup();
+  const touch=e.touches[0];const r=el.getBoundingClientRect();
+  tcOx=touch.clientX-r.left;tcOy=touch.clientY-r.top;tcClone=el.cloneNode(true);
+  Object.assign(tcClone.style,{position:'fixed',zIndex:'9998',pointerEvents:'none',width:r.width+'px',height:r.height+'px',opacity:'.8',transform:'scale(1.06)',left:(touch.clientX-tcOx)+'px',top:(touch.clientY-tcOy)+'px',transition:'none'});
+  document.body.appendChild(tcClone);el.style.opacity='.2';
+}
+function tcMove(e){if(!tcActive||!tcClone)return;e.preventDefault();const t=e.touches[0];tcClone.style.left=(t.clientX-tcOx)+'px';tcClone.style.top=(t.clientY-tcOy)+'px'}
+function tcEnd(e,d){
+  if(!tcActive)return;tcActive=false;if(tcClone){tcClone.remove();tcClone=null}if(tcEl){tcEl.style.opacity='';tcEl=null}
+  const t=e.changedTouches[0];const els=document.elementsFromPoint(t.clientX,t.clientY);let zone=null;
+  for(const el of els){if(el.id==='zCo'||el.closest?.('#zCo')){zone='co';break}if(el.id==='zSo'||el.closest?.('#zSo')){zone='so';break}}
+  if(zone)guess(d,zone);
+}
+wire('zCo','co');wire('zSo','so');reset();
+
+/* ══════════════════════════════════
+   LEVEL 2 — Adventure
+══════════════════════════════════ */
+const s2={stage:0,revenue:null,bizType:null,licensed:false,invoice:null,earned:[]};
+const INDUSTRIES=['餐飲業','食品業','補習班','不動產業','人力仲介','清除業','醫療相關','旅行業','其他特許行業'];
+const A2_STEPS=[{id:'a2d1',n:1,line:'a2l12'},{id:'a2d2',n:2,line:'a2l23'},{id:'a2d3',n:3,line:'a2l34'},{id:'a2d4',n:4,line:'a2l4e'},{id:'a2dE',n:99,line:null}];
+
+function setA2Path(active,skipFrom){
+  const an=active==='e'?99:active;
+  A2_STEPS.forEach(s=>{
+    const el=document.getElementById(s.id);el.className='a2-step';
+    if(skipFrom&&s.n!==99&&s.n>=skipFrom)el.classList.add('skip');
+    else if(s.n<an)el.classList.add('done');
+    else if(s.n===an)el.classList.add('active');
+    if(s.line){const l=document.getElementById(s.line);l.className='a2-line';if(s.n<an&&(!skipFrom||s.n<skipFrom))l.classList.add('lit')}
+  });
+}
+function fadeA2(cb){
+  const c=document.getElementById('a2Card');
+  c.style.opacity='0';c.style.transform='translateX(-14px)';
+  setTimeout(()=>{cb();c.style.transition='none';c.style.opacity='0';c.style.transform='translateX(14px)';requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='opacity .25s,transform .25s';c.style.opacity='1';c.style.transform=''}))},220);
+}
+function updA2Inv(){
+  const inv=document.getElementById('a2Inv');const row=document.getElementById('a2InvRow');
+  if(!s2.earned.length){inv.style.display='none';return}
+  inv.style.display='block';
+  row.innerHTML=s2.earned.map(t=>`<div class="a2-chip">${t}</div>`).join('');
+}
+function a2Stage(n){
+  s2.stage=n;const c=document.getElementById('a2Card');
+  if(n===1)c.innerHTML=a2H1();else if(n===2)c.innerHTML=a2H2();else if(n===3)c.innerHTML=a2H3();else if(n===4)c.innerHTML=a2H4();
+}
+function a2H1(){return`<div class="a2-tag">⚔ START ｜ STAGE 1/4</div><span class="a2-ico">💰</span><div class="a2-ttl">你準備開始做生意了！<br>目前預估每月營業額是？</div><div class="a2-sub">這個問題決定你需要哪些基本登記。</div><div class="a2-choices"><button class="a2-btn" onclick="a2go('low')"><span class="a2-btn-ico">💡</span><div><div class="a2-btn-main">未達門檻</div><div class="a2-btn-desc">服務業每月 &lt; 5 萬　／　商品銷售每月 &lt; 10 萬</div></div></button><button class="a2-btn" onclick="a2go('high')"><span class="a2-btn-ico">🚀</span><div><div class="a2-btn-main">已達門檻或預計達到</div><div class="a2-btn-desc">服務業每月 ≥ 5 萬　／　商品銷售每月 ≥ 10 萬</div></div></button></div>`}
+function a2H2(){return`<div class="a2-tag">⚔ STAGE 2/4 ｜ CLASS_SELECT</div><span class="a2-ico">🏗️</span><div class="a2-ttl">你想怎麼經營？</div><div class="a2-sub">選擇最符合你計畫的經營方式：</div><div class="a2-choices"><button class="a2-btn" onclick="a2go('sole')"><span class="a2-btn-ico">👤</span><div><div class="a2-btn-main">個人接案、小規模經營</div><div class="a2-btn-tags"><span class="a2-btag">網拍</span><span class="a2-btag">顧問</span><span class="a2-btag">設計工作室</span><span class="a2-btag">自由工作者</span></div></div></button><button class="a2-btn" onclick="a2go('company')"><span class="a2-btn-ico">🏢</span><div><div class="a2-btn-main">打造品牌、未來擴大經營</div><div class="a2-btn-tags"><span class="a2-btag">開店</span><span class="a2-btag">招募員工</span><span class="a2-btag">尋找投資人</span><span class="a2-btag">接企業客戶</span></div></div></button></div>`}
+function a2H3(){return`<div class="a2-tag">⚔ STAGE 3/4 ｜ LICENSE_CHECK</div><span class="a2-ico">📋</span><div class="a2-ttl">你的行業需要主管機關許可嗎？</div><div class="a2-sub">請確認是否屬於以下特許行業（可多選）：</div><div class="a2-chk-grid">${INDUSTRIES.map((v,i)=>`<div class="a2-ck" id="ck${i}" onclick="a2ckTog(${i})">${v}</div>`).join('')}</div><div class="a2-ck-st" id="a2CkSt">// NO_SELECTION</div><div class="a2-ck-row"><button class="a2-btn" style="flex:1" onclick="a2go('licensed')"><span class="a2-btn-ico">📌</span><div><div class="a2-btn-main">有符合</div><div class="a2-btn-desc">加入特許執照任務</div></div></button><button class="a2-btn a2-muted" style="flex:1" onclick="a2go('unlicensed')"><span class="a2-btn-ico">✅</span><div><div class="a2-btn-main">沒有符合</div><div class="a2-btn-desc">直接進入下一關</div></div></button></div>`}
+function a2H4(){return`<div class="a2-tag">⚔ STAGE 4/4 ｜ INVOICE_CHALLENGE</div><span class="a2-ico">🧾</span><div class="a2-ttl">客戶需要發票嗎？</div><div class="a2-sub">是否需要開立統一發票？</div><div class="a2-choices"><button class="a2-btn" onclick="a2go('inv-yes')"><span class="a2-btn-ico">✅</span><div><div class="a2-btn-main">YES — 需要統一發票</div><div class="a2-btn-desc">申請統一發票，建立發票開立流程</div></div></button><button class="a2-btn a2-muted" onclick="a2go('inv-no')"><span class="a2-btn-ico">📄</span><div><div class="a2-btn-main">NO — 暫不需要</div><div class="a2-btn-desc">依國稅局規定辦理，免用統一發票仍需核定</div></div></button></div>`}
+function a2ckTog(i){
+  document.getElementById(`ck${i}`).classList.toggle('on');
+  const n=document.querySelectorAll('.a2-ck.on').length;
+  document.getElementById('a2CkSt').textContent=n?`// SELECTED_${n}_ITEMS`:'// NO_SELECTION';
+}
+function a2go(key){
+  snd.click();
+  fadeA2(()=>{
+    if(key==='low'){s2.revenue='low';s2.earned=['稅籍登記'];setA2Path('e',2);updA2Inv();a2ShowResult();}
+    else if(key==='high'){s2.revenue='high';setA2Path(2);a2Stage(2);}
+    else if(key==='sole'){s2.bizType='sole';s2.earned=['商業登記（行號）','稅籍登記'];setA2Path(3);updA2Inv();a2Stage(3);}
+    else if(key==='company'){s2.bizType='company';s2.earned=['公司登記','稅籍登記'];setA2Path(3);updA2Inv();a2Stage(3);}
+    else if(key==='licensed'){s2.licensed=true;s2.earned.push('主管機關許可','特許執照');setA2Path(4);updA2Inv();a2Stage(4);}
+    else if(key==='unlicensed'){s2.licensed=false;setA2Path(4);a2Stage(4);}
+    else if(key==='inv-yes'){s2.invoice='yes';s2.earned.push('申請統一發票','建立發票開立流程');setA2Path('e');updA2Inv();a2ShowResult();}
+    else if(key==='inv-no'){s2.invoice='no';s2.earned.push('依國稅局規定辦理');setA2Path('e');updA2Inv();a2ShowResult();}
+  });
+}
+const EDITIONS={
+  low: {name:'BEGINNER_EDITION',color:'var(--y)',glow:'rgba(255,230,0,.3)',badge:'rgba(255,230,0,.15)'},
+  sole:{name:'SOLO_EDITION',    color:'var(--g)',glow:'rgba(0,255,136,.3)',badge:'rgba(0,255,136,.1)'},
+  co:  {name:'BRAND_EDITION',  color:'var(--c)',glow:'rgba(0,255,255,.3)',badge:'rgba(0,255,255,.1)'},
+  lic: {name:'LICENSED_EDITION',color:'var(--m)',glow:'rgba(255,0,255,.3)',badge:'rgba(255,0,255,.08)'},
+};
+function a2ShowResult(){
+  snd.levelDone();
+  const e=s2.licensed?EDITIONS.lic:s2.revenue==='low'?EDITIONS.low:s2.bizType==='sole'?EDITIONS.sole:EDITIONS.co;
+  const items=s2.earned.map((t,i)=>`<div class="a2-res-item" style="animation-delay:${i*.07}s"><span>✅</span> ${t}</div>`).join('');
+  document.getElementById('a2Card').innerHTML=`
+    <div style="background:${e.badge};border:1.5px solid ${e.color};border-radius:8px;padding:22px 18px;text-align:center;margin-bottom:18px;box-shadow:0 0 20px ${e.glow}">
+      <div style="font-size:2.8rem;margin-bottom:8px;filter:drop-shadow(0 0 12px ${e.color})">🏆</div>
+      <div style="display:inline-block;background:rgba(0,0,0,.4);border:1px solid ${e.color};color:${e.color};
+        border-radius:3px;padding:3px 14px;font-size:.68rem;font-weight:900;font-family:'Orbitron',sans-serif;
+        letter-spacing:2px;margin-bottom:10px;box-shadow:0 0 10px ${e.glow}">${e.name}</div>
+      <div style="font-size:1.25rem;font-weight:900;color:#fff;font-family:'Orbitron',sans-serif;letter-spacing:1px">MISSION_COMPLETE</div>
+      <div style="font-size:.78rem;color:var(--txt2);margin-top:6px">根據你的選擇，以下是你的創業登記組合：</div>
+    </div>
+    <div style="margin-bottom:18px">
+      <div style="font-size:.64rem;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;font-family:'Orbitron',sans-serif">// CONFIRMED_REGISTRATIONS</div>
+      ${items}
+    </div>
+    <div style="background:var(--bg3);border:1px solid rgba(0,255,255,.15);border-radius:6px;padding:18px 18px;margin-bottom:14px">
+      <div style="font-size:.85rem;font-weight:800;color:var(--c);margin-bottom:10px;font-family:'Orbitron',sans-serif;letter-spacing:1px">// KEY_POINTS</div>
+      <p style="font-size:.79rem;color:var(--txt);line-height:1.75;margin-bottom:10px">創業不是一定先辦公司或行號。真正要完成哪些登記，會依照：</p>
+      <div class="a2-fact-tags"><span class="a2-ftag">✔ 營業額規模</span><span class="a2-ftag">✔ 經營模式</span><span class="a2-ftag">✔ 是否需要開立發票</span><span class="a2-ftag">✔ 行業別是否屬特許行業</span></div>
+      <p style="font-size:.74rem;color:var(--txt2);margin-top:12px;line-height:1.75;font-style:italic">先確認自己的經營型態，再決定要完成哪些登記，才不會多花冤枉錢走冤枉路。</p>
+    </div>
+    <div style="background:rgba(0,255,255,.04);border:1.5px solid rgba(0,255,255,.2);border-radius:6px;padding:20px;text-align:center;margin-bottom:16px;box-shadow:var(--glow-c)">
+      <div style="font-size:.9rem;font-weight:900;color:var(--c);margin-bottom:8px;font-family:'Orbitron',sans-serif">CONNECT ▸ @richar</div>
+      <p style="font-size:.78rem;color:var(--txt2);line-height:1.75;margin-bottom:12px">我們可依您的營業模式、預估營收及未來規劃，協助評估最適合的設立方式。</p>
+      <div style="display:inline-flex;align-items:center;gap:8px;background:#06c755;color:#fff;border-radius:5px;padding:10px 20px;font-size:.88rem;font-weight:800;box-shadow:0 0 14px rgba(6,199,85,.4)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.908 1.455 5.504 3.738 7.21.163.123.261.312.267.516l.054 1.81c.018.593.621.974 1.168.726l2.02-.893a.537.537 0 01.36-.026c.72.196 1.492.302 2.393.302 5.523 0 10-4.145 10-9.243S17.523 2 12 2z"/></svg>
+        歡迎加入官方 LINE：@richar
+      </div>
+    </div>
+    <div class="a2-res-btns">
+      <button class="btn-ghost" onclick="initL2()">⟳ 重新挑戰</button>
+      <button class="btn-next" onclick="goLevel3()">進入第三關 ▶</button>
+    </div>`;
+}
+function initL2(){
+  Object.assign(s2,{stage:0,revenue:null,bizType:null,licensed:false,invoice:null,earned:[]});
+  setA2Path(1);a2Stage(1);
+  document.getElementById('a2Inv').style.display='none';
+  document.getElementById('a2InvRow').innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goLevel2(){snd.transition();document.getElementById('s1').style.display='none';document.getElementById('s2').style.display='block';initL2();window.scrollTo({top:0,behavior:'smooth'})}
+function goBack2(){snd.transition();document.getElementById('s2').style.display='none';document.getElementById('s1').style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
+function goLevel3(){snd.transition();document.getElementById('s2').style.display='none';document.getElementById('s3').style.display='block';buildQuiz();window.scrollTo({top:0,behavior:'smooth'})}
+function goBack3(){snd.transition();document.getElementById('s3').style.display='none';document.getElementById('s2').style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ══════════════════════════════════
+   LEVEL 3 — Quiz
+══════════════════════════════════ */
+const QUIZ=[
+  {id:1,q:'你會不會找朋友、家人一起投資？',opts:[{text:'會',val:'co',hint:'公司股權清楚，未來增資、股東進出有明確規範，多人合資更有保障。'},{text:'不會',val:'so',hint:'單人獨資，行號設立更簡便，省時省費，不需繁複的股東管理。'}]},
+  {id:2,q:'如果公司欠債 500 萬，你願意用自己的房子、存款負責嗎？',opts:[{text:'願意',val:'so',hint:'行號為無限責任，負責人以個人財產承擔所有債務，房子存款都在內。'},{text:'不願意',val:'co',hint:'公司為有限責任，股東原則上以出資額為限，個人財產受到保護。'}]},
+  {id:3,q:'你的客戶主要是誰？',opts:[{text:'一般消費者',val:'so',hint:'B2C 零售為主，行號可正常開立發票、正常營業，設立成本更低。'},{text:'公司、企業客戶',val:'co',hint:'許多企業採購習慣與有限公司往來，公司的信用形象也更專業。'}]},
+  {id:4,q:'未來有沒有可能引進外部投資人？',opts:[{text:'有可能',val:'co',hint:'投資人通常要求以公司形式持有股份，行號無法持股，無法滿足此需求。'},{text:'沒有',val:'so',hint:'不需外部資金，行號的資本需求低，適合自給自足的小型事業。'}]},
+  {id:5,q:'目前只是小規模試營運？',opts:[{text:'是',val:'so',hint:'試水溫階段，行號設立費用低、彈性大，失敗成本與退場成本都較低。'},{text:'否，已有明確規模',val:'co',hint:'規模確立後，公司制度更完善，有助長期發展與財務管理。'}]}
+];
+const CO_FITS=['有成長計畫','可能找股東','有投資需求','想隔離個人風險','希望建立企業形象'];
+const SO_FITS=['個人接案','小型工作室','電商試營運','短期測試市場','組織單純'];
+let qAns={};
+function buildQuiz(){
+  const area=document.getElementById('qArea');area.innerHTML='';qAns={};
+  QUIZ.forEach(q=>{
+    const c=document.createElement('div');c.className='q-card';c.id=`qq${q.id}`;
+    c.innerHTML=`<div class="q-num">// Q${q.id} OF 5</div><div class="q-text">${q.q}</div>
+      <div class="q-opts" id="qo${q.id}">${q.opts.map((o,i)=>`<button class="q-opt" id="qb${q.id}_${i}" onclick="selOpt(${q.id},${i})">${o.text}</button>`).join('')}</div>
+      <div class="q-hint" id="qh${q.id}" style="display:none"></div>`;
+    area.appendChild(c);
+  });
+}
+function selOpt(qId,idx){
+  snd.click();
+  const q=QUIZ[qId-1];const opt=q.opts[idx];qAns[qId]=opt.val;
+  q.opts.forEach((_,i)=>{const b=document.getElementById(`qb${qId}_${i}`);b.classList.remove('q-sel-co','q-sel-so');if(i===idx)b.classList.add(`q-sel-${opt.val}`)});
+  const hint=document.getElementById(`qh${qId}`);hint.textContent=opt.hint;hint.className=`q-hint h-${opt.val}`;hint.style.display='block';
+  document.getElementById(`qq${qId}`).classList.add('answered');
+  const n=Object.keys(qAns).length;
+  document.getElementById('qProgText').textContent=`${String(n).padStart(2,'0')} / 05`;
+  document.getElementById('qBarInner').style.width=`${n*20}%`;
+  document.getElementById('qSubmit').disabled=n<5;
+}
+function showResults(){
+  snd.levelDone();
+  const coN=Object.values(qAns).filter(v=>v==='co').length;const soN=5-coN;const isCo=coN>=3;
+  document.querySelectorAll('.q-opt').forEach(b=>b.disabled=true);document.getElementById('qSubmit').disabled=true;
+  const hero=document.getElementById('rHero');hero.className=`r-hero ${isCo?'r-co':'r-so'}`;
+  document.getElementById('rIcon').textContent=isCo?'🏢':'🏪';
+  document.getElementById('rTitle').textContent=isCo?'▶ RECOMMEND: 公司':'▶ RECOMMEND: 行號';
+  document.getElementById('rSub').textContent=`${isCo?coN:soN}/5 項傾向「${isCo?'公司':'行號'}」`;
+  document.getElementById('rNco').textContent=`${coN}/5`;document.getElementById('rNso').textContent=`${soN}/5`;
+  setTimeout(()=>{document.getElementById('rFillCo').style.width=`${coN*20}%`;document.getElementById('rFillSo').style.width=`${soN*20}%`},120);
+  document.getElementById('rFitsTitle').textContent=`// FIT_FOR_${isCo?'COMPANY':'SOLE'}：`;
+  document.getElementById('rFits').innerHTML=(isCo?CO_FITS:SO_FITS).map(f=>`<li>${f}</li>`).join('');
+  document.getElementById('cmpTbl').className=`cmp-tbl ${isCo?'hi-co':'hi-so'}`;
+  const rWrap=document.getElementById('rWrap');rWrap.style.display='block';
+  setTimeout(()=>rWrap.scrollIntoView({behavior:'smooth',block:'start'}),80);
+  flash(isCo?'rgba(0,255,255,.08)':'rgba(255,0,255,.08)');
+}
+function resetQuiz(){
+  buildQuiz();document.getElementById('qProgText').textContent='00 / 05';
+  document.getElementById('qBarInner').style.width='0%';document.getElementById('qSubmit').disabled=true;
+  document.getElementById('rWrap').style.display='none';window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* Init audio on first interaction */
+document.addEventListener('click',()=>{try{actx()}catch(e){}},{once:true});
+document.addEventListener('touchstart',()=>{try{actx()}catch(e){}},{once:true});
+</script>
+</body>
+</html>
